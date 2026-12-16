@@ -2,7 +2,7 @@
 
 /* Q1: Who is the senior most employee based on job title? */
 
-SELECT top 1 title, last_name, first_name 
+SELECT top (1) title, last_name, first_name 
 FROM employee
 ORDER BY levels DESC
 
@@ -26,7 +26,7 @@ ORDER BY total DESC
 Write a query that returns one city that has the highest sum of invoice totals. 
 Return both the city name & sum of all invoice totals */
 
-SELECT top 1 billing_city,SUM(total) AS InvoiceTotal
+SELECT top (1) billing_city,SUM(total) AS InvoiceTotal
 FROM invoice
 GROUP BY billing_city
 ORDER BY InvoiceTotal DESC;
@@ -35,7 +35,7 @@ ORDER BY InvoiceTotal DESC;
 /* Q5: Who is the best customer? The customer who has spent the most money will be declared the best customer. 
 Write a query that returns the person who has spent the most money.*/
 
-SELECT top 1 customer.customer_id, first_name, last_name, SUM(total) AS total_spending
+SELECT top (1) customer.customer_id, first_name, last_name, SUM(total) AS total_spending
 FROM customer
 JOIN invoice ON customer.customer_id = invoice.customer_id
 GROUP BY customer.customer_id
@@ -152,30 +152,6 @@ WITH popular_genre AS
 	ORDER BY 2 ASC, 1 DESC
 )
 SELECT * FROM popular_genre WHERE RowNo <= 1
-
-
-/* Method 2: : Using Recursive */
-
-WITH RECURSIVE
-	sales_per_country AS(
-		SELECT COUNT(*) AS purchases_per_genre, customer.country, genre.name, genre.genre_id
-		FROM invoice_line
-		JOIN invoice ON invoice.invoice_id = invoice_line.invoice_id
-		JOIN customer ON customer.customer_id = invoice.customer_id
-		JOIN track ON track.track_id = invoice_line.track_id
-		JOIN genre ON genre.genre_id = track.genre_id
-		GROUP BY 2,3,4
-		ORDER BY 2
-	),
-	max_genre_per_country AS (SELECT MAX(purchases_per_genre) AS max_genre_number, country
-		FROM sales_per_country
-		GROUP BY 2
-		ORDER BY 2)
-
-SELECT sales_per_country.* 
-FROM sales_per_country
-JOIN max_genre_per_country ON sales_per_country.country = max_genre_per_country.country
-WHERE sales_per_country.purchases_per_genre = max_genre_per_country.max_genre_number;
 
 
 /* Q3: Write a query that determines the customer that has spent the most on music for each country. 
